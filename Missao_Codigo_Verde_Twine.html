@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Missão Código Verde — História Interativa</title>
+<style>
+  :root {
+    --verde:#176b4a; --verde2:#23865e; --claro:#eaf5ef;
+    --texto:#20332b; --muted:#62736b; --papel:#ffffff; --borda:#d8e7de;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(135deg,#eaf5ef,#f7faf8);font-family:Georgia,serif;color:var(--texto);line-height:1.65}
+  .topo{background:#14563e;color:white;padding:26px 18px;text-align:center;border-bottom:5px solid #b9dfc9}
+  .topo .tag{font:700 12px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#c8ead6}
+  h1{margin:5px 0 2px;font-size:clamp(27px,5vw,40px)}
+  .sub{margin:0;color:#e1f2e8;font:15px Arial,sans-serif}
+  main{max-width:850px;margin:28px auto;padding:0 16px}
+  .painel{background:var(--papel);border:1px solid var(--borda);border-radius:18px;padding:clamp(20px,4vw,38px);box-shadow:0 12px 35px #174a3210}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .pill{font:700 11px Arial,sans-serif;letter-spacing:.5px;padding:6px 10px;border-radius:30px;background:var(--claro);color:var(--verde)}
+  #titulo{font-size:26px;color:var(--verde);margin:0 0 12px}
+  #texto{font-size:18px;white-space:pre-line}
+  #opcoes{display:grid;gap:11px;margin-top:25px}
+  button{cursor:pointer;border:0;border-radius:11px;padding:14px 17px;font:700 15px Arial,sans-serif;text-align:left;transition:.18s}
+  .escolha{background:#f0f7f2;color:#174c36;border:1px solid #cfe3d6}
+  .escolha:hover{background:#dff0e5;transform:translateY(-1px)}
+  .reiniciar{background:var(--verde);color:white;text-align:center;margin-top:20px}
+  .reiniciar:hover{background:var(--verde2)}
+  .rodape{max-width:850px;margin:0 auto 35px;padding:0 16px;color:var(--muted);font:13px Arial,sans-serif;text-align:center}
+  .progresso{height:7px;background:#dcebe2;border-radius:20px;overflow:hidden;margin:0 0 22px}
+  .progresso span{display:block;height:100%;width:12%;background:#279466;transition:width .3s}
+  .status{font:13px Arial,sans-serif;color:var(--muted);margin-top:18px;padding-top:14px;border-top:1px solid var(--borda)}
+  .final{background:#f1f8f3;border-left:4px solid var(--verde);padding:14px 17px;border-radius:8px;margin-top:18px}
+  .assinatura{font:italic 14px Arial,sans-serif;color:var(--muted);margin-top:24px}
+  @media(max-width:560px){#texto{font-size:16px}.painel{border-radius:12px}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="tag">História interativa • Pensamento Computacional</div>
+  <h1>🌱 Missão Código Verde</h1>
+  <p class="sub">Uma aventura de escolhas, lógica e cuidado com o meio ambiente</p>
+</header>
+<main>
+  <section class="painel" aria-live="polite">
+    <div class="meta"><span class="pill">BNCC — Computação</span><span class="pill">Narrativa ramificada</span><span class="pill">4 pilares</span></div>
+    <div class="progresso"><span id="barra"></span></div>
+    <h2 id="titulo">O desafio começa</h2>
+    <div id="texto"></div>
+    <div id="opcoes"></div>
+    <div id="status" class="status"></div>
+    <div class="assinatura">Desenvolvido como atividade prática de Pensamento Computacional.</div>
+  </section>
+</main>
+<footer class="rodape">Leia com atenção, escolha um caminho e descubra como a lógica pode ajudar a resolver problemas reais.</footer>
+<script>
+const passagens = {
+inicio: {
+ titulo:"O desafio começa",
+ texto:"A escola de sua comunidade está enfrentando um problema: o jardim e a horta estão secos, embora exista uma caixa-d’água no terreno. A equipe descobriu que o sistema de irrigação parou de funcionar porque os canos estão desorganizados e o controlador perdeu sua programação.\\n\\nVocê faz parte do Clube de Tecnologia e recebeu a missão de recuperar a irrigação antes da feira de ciências. Para começar, é preciso observar o problema e dividi-lo em partes menores.",
+ opcoes:[
+  ["Investigar o reservatório, os canos e o controlador separadamente.","decompor"],
+  ["Ligar o sistema imediatamente, sem investigar.","pressa"]
+ ]
+},
+decompor:{
+ titulo:"1. Dividir para resolver",
+ texto:"Você organiza a investigação em três tarefas: verificar se há água no reservatório, conferir o caminho dos canos e analisar a programação do controlador. Essa divisão facilita o trabalho e evita tentar resolver tudo de uma vez.\\n\\nAo verificar o reservatório, encontra água suficiente. Nos canos, percebe que algumas conexões seguem um mesmo formato, mas uma delas está invertida.",
+ opcoes:[
+  ["Comparar as conexões para descobrir o padrão correto.","padroes"],
+  ["Ignorar as conexões e mexer apenas no controlador.","controlador"]
+ ]
+},
+pressa:{
+ titulo:"Um erro de planejamento",
+ texto:"Você liga o sistema sem verificar suas partes. A bomba faz barulho, mas a água não chega à horta. Uma conexão está invertida e a bateria do controlador está fraca. A tentativa mostrou que agir sem organizar o problema pode desperdiçar tempo e recursos.\\n\\nAgora você decide recomeçar com um plano.",
+ opcoes:[
+  ["Separar o problema em reservatório, canos e controlador.","decompor"],
+  ["Desistir da missão e pedir que outra equipe resolva.","final3"]
+ ]
+},
+padroes:{
+ titulo:"2. Encontrar o que se repete",
+ texto:"Ao observar os canos, você nota que as conexões corretas repetem a sequência: entrada, filtro, distribuição e saída. Reconhecer esse padrão permite identificar a peça instalada ao contrário.\\n\\nVocê corrige a conexão. Agora falta programar o controlador. A equipe precisa decidir quais informações são realmente importantes para a irrigação.",
+ opcoes:[
+  ["Selecionar apenas horário, umidade do solo e duração da rega.","abstracao"],
+  ["Registrar todos os detalhes do jardim, inclusive os que não interferem na rega.","excesso"]
+ ]
+},
+controlador:{
+ titulo:"O controlador",
+ texto:"Você abre o controlador, mas ainda não sabe como os canos estão organizados. Sem compreender o caminho da água, não consegue testar o sistema corretamente. Você percebe que precisa observar as partes e procurar regularidades antes de continuar.",
+ opcoes:[
+  ["Voltar e comparar as conexões dos canos.","padroes"],
+  ["Tentar programar por tentativa e erro.","excesso"]
+ ]
+},
+excesso:{
+ titulo:"Informação demais",
+ texto:"A equipe registra cor das flores, quantidade de pedras, formato das folhas e vários outros detalhes. A lista fica enorme, mas não ajuda a decidir quando irrigar. Para resolver o problema, é necessário separar o que é essencial do que não interfere na tarefa.",
+ opcoes:[
+  ["Manter somente horário, umidade do solo e duração da rega.","abstracao"],
+  ["Continuar coletando detalhes sem definir uma regra.","final3"]
+ ]
+},
+abstracao:{
+ titulo:"3. Focar no essencial",
+ texto:"Você escolhe três informações importantes: horário de verificação, nível de umidade do solo e tempo de irrigação. Os detalhes que não influenciam a decisão ficam de fora. Isso torna a solução mais simples.\\n\\nAgora é hora de criar um algoritmo, isto é, uma sequência organizada de instruções. A regra proposta é: verificar a umidade; se o solo estiver seco, abrir a válvula por cinco minutos; caso contrário, manter a válvula fechada.",
+ opcoes:[
+  ["Aplicar a regra condicional e testar o sistema.","algoritmo"],
+  ["Abrir a válvula por cinco minutos em qualquer situação.","semcondicao"]
+ ]
+},
+semcondicao:{
+ titulo:"Uma regra incompleta",
+ texto:"A válvula é aberta mesmo quando o solo já está úmido. Parte da água é desperdiçada. Você identifica o problema: o algoritmo precisa considerar uma condição, com caminhos diferentes para situações diferentes.",
+ opcoes:[
+  ["Reescrever a regra usando SE e SENÃO.","algoritmo"],
+  ["Manter a programação fixa.","final2"]
+ ]
+},
+algoritmo:{
+ titulo:"4. Pensamento algorítmico",
+ texto:"A equipe escreve os passos:\\n1. Iniciar o sistema.\\n2. Medir a umidade do solo.\\n3. SE o solo estiver seco, abrir a válvula por cinco minutos.\\n4. SENÃO, manter a válvula fechada.\\n5. Verificar novamente depois de um intervalo.\\n\\nO teste começa. O sensor indica que o solo está seco. A válvula abre e a água chega à horta. Mas, durante a demonstração, surge uma última situação: o sensor pode falhar.",
+ opcoes:[
+  ["Criar uma verificação de segurança e testar novamente.","seguranca"],
+  ["Ignorar a possibilidade de falha e encerrar a missão.","final2"]
+ ]
+},
+seguranca:{
+ titulo:"A decisão final",
+ texto:"Você acrescenta uma etapa: se o sensor apresentar uma leitura impossível, o sistema deve manter a válvula fechada e avisar a equipe. Depois, vocês testam três cenários: solo seco, solo úmido e falha do sensor. O sistema responde de forma adequada em cada caso.\\n\\nA horta está pronta para a feira! Escolha como apresentar o resultado à comunidade.",
+ opcoes:[
+  ["Apresentar o sistema, explicar o algoritmo e ensinar os colegas a melhorá-lo.","final1"],
+  ["Entregar o sistema funcionando, sem explicar como foi construído.","final4"]
+ ]
+},
+final1:{
+ titulo:"Final 1 — 🌿 Horta inteligente!",
+ texto:"SUCESSO! A irrigação funciona e a comunidade aprende a cuidar melhor da água. Você explica como dividiu o problema, reconheceu padrões, selecionou informações essenciais e criou instruções com condições. Seus colegas conseguem compreender e aperfeiçoar a solução.\\n\\nEste é o melhor resultado: além de resolver o desafio, você compartilhou o conhecimento.",
+ final:true,
+ resumo:"Decomposição, reconhecimento de padrões, abstração e pensamento algorítmico foram usados em conjunto."
+},
+final2:{
+ titulo:"Final 2 — 💧 Água desperdiçada",
+ texto:"O sistema foi ligado, mas a regra incompleta não considerou a umidade do solo ou a possibilidade de falhas. A horta recebeu água sem necessidade. A equipe percebe que um algoritmo precisa prever condições e situações diferentes. A missão poderá ser retomada após corrigir a programação.",
+ final:true,
+ resumo:"Lição: uma sequência de instruções deve incluir decisões adequadas às condições do problema."
+},
+final3:{
+ titulo:"Final 3 — 🧩 Missão interrompida",
+ texto:"A equipe não conseguiu concluir a irrigação porque tentou resolver o problema sem planejamento ou desistiu antes de investigar suas partes. Mesmo assim, a experiência mostrou a importância de organizar tarefas e testar hipóteses.",
+ final:true,
+ resumo:"Lição: decompor um problema torna a solução mais clara e administrável."
+},
+final4:{
+ titulo:"Final 4 — 🔧 Funcionou, mas faltou compartilhar",
+ texto:"A irrigação voltou a funcionar, mas ninguém registrou os passos nem explicou as decisões. A solução existe, porém será difícil para outras pessoas compreenderem, corrigirem ou reutilizarem o sistema. Documentar e compartilhar também fazem parte de um bom projeto.",
+ final:true,
+ resumo:"Lição: explicar o processo ajuda outras pessoas a compreender, avaliar e melhorar uma solução."
+}
+};
+let atual="inicio", visitadas=new Set(), escolhas=0;
+const $ = id => document.getElementById(id);
+function mostrar(nome){
+ atual=nome; visitadas.add(nome);
+ const p=passagens[nome];
+ $("titulo").textContent=p.titulo;
+ $("texto").textContent=p.texto;
+ $("opcoes").innerHTML="";
+ if(p.final){
+   const div=document.createElement("div"); div.className="final";
+   div.textContent=p.resumo; $("texto").appendChild(div);
+   const b=document.createElement("button"); b.className="reiniciar"; b.textContent="↻ Jogar novamente";
+   b.onclick=()=>{escolhas=0;visitadas.clear();mostrar("inicio")}; $("opcoes").appendChild(b);
+ } else {
+   p.opcoes.forEach(([rotulo,destino])=>{
+     const b=document.createElement("button"); b.className="escolha"; b.textContent="➜ "+rotulo;
+     b.onclick=()=>{escolhas++;mostrar(destino)}; $("opcoes").appendChild(b);
+   });
+ }
+ $("status").textContent="Cenas visitadas: "+visitadas.size+" • Escolhas realizadas: "+escolhas;
+ $("barra").style.width=(p.final?"100%":Math.min(90,12+visitadas.size*10))+"%";
+}
+mostrar("inicio");
+</script>
+</body>
+</html>
